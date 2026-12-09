@@ -295,6 +295,9 @@ class TBTST_Rest {
 				'extra_cats'  => (string) $req->get_param( 'extra_cats' ),
 				'md_hosts'    => (string) $req->get_param( 'md_hosts' ),
 				'skip_cats'   => (string) $req->get_param( 'skip_cats' ),
+				// null (not sent) keeps the stored icons.
+				'cat_icons'   => self::map_param( $req->get_param( 'cat_icons' ) ),
+				'level_icons' => self::map_param( $req->get_param( 'level_icons' ) ),
 			)
 		);
 		TBTST_Rows::flush();
@@ -302,6 +305,25 @@ class TBTST_Rest {
 	}
 
 	/* ---------- Helpers ---------- */
+
+	/**
+	 * A name => url map from the request, or null when it wasn't sent.
+	 *
+	 * @param mixed $v Param.
+	 * @return array|null
+	 */
+	private static function map_param( $v ) {
+		if ( null === $v ) {
+			return null;
+		}
+		$out = array();
+		foreach ( is_array( $v ) ? $v : array() as $k => $url ) {
+			if ( is_string( $k ) && is_scalar( $url ) ) {
+				$out[ $k ] = (string) $url;
+			}
+		}
+		return $out;
+	}
 
 	/**
 	 * Validate the dialog's fields.

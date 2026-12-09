@@ -385,3 +385,56 @@ tr.tbtst-unticked td {
 .tbtst-toast.tbtst-toast-err {
 	background: #b32d2e;
 }
+
+/* Settings → Icons */
+.tbtst-icons-h {
+	margin-top: 32px;
+	padding-top: 20px;
+	border-top: 1px solid #c3c4c7;
+}
+.tbtst-h3 {
+	font-size: 14px;
+	margin: 20px 0 0;
+}
+.tbtst-icons th {
+	padding-top: 22px;
+}
+.tbtst-icon-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+.tbtst-icon-row .regular-text {
+	flex: 1 1 320px;
+	max-width: 32em;
+}
+.tbtst-ip {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 48px;
+	height: 48px;
+}
+.tbtst-ip img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+.tbtst-ip.is-fallback {
+	border-radius: 50%;
+	background: #EDF4FF;
+	color: #0856C9;
+	font: 700 14px/1 Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.tbtst-ip-lvl.is-fallback {
+	border-radius: 8px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	color: #1d2327;
+	font: 600 13px/1 ui-monospace, monospace;
+}
+.tbtst-icon-clear {
+	color: #b32d2e;
+}

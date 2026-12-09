@@ -34,6 +34,7 @@ class TBTST_Admin {
 		if ( '' === self::$hook || $hook !== self::$hook ) {
 			return;
 		}
+		wp_enqueue_media();
 		wp_enqueue_style( 'tbtst-admin', TBTST_URL . 'assets/css/admin.css', array(), TBTST_Shortcode::ver( 'assets/css/admin.css' ) );
 		wp_enqueue_script( 'tbtst-admin', TBTST_URL . 'assets/js/admin.js', array(), TBTST_Shortcode::ver( 'assets/js/admin.js' ), true );
 
@@ -211,11 +212,33 @@ class TBTST_Admin {
 	}
 
 	/**
-	 * @return array
+	 * @return array cat_icons is a list of {name, url} in dropdown order
+	 *               (tools, extras, then WordPress categories); level_icons
+	 *               is {A1: url, …} with '' for a level with no icon.
 	 */
 	public static function settings_payload() {
-		$s = TBTST_Settings::get();
+		$s    = TBTST_Settings::get();
+		$cats = array();
+		$seen = array();
+		foreach ( TBTST_Rows::category_names() as $name ) {
+			// Two categories with one cat_key (Quote and question ×2) share one icon row.
+			$k = TBTST_Format::cat_key( $name );
+			if ( isset( $seen[ $k ] ) ) {
+				continue;
+			}
+			$seen[ $k ] = true;
+			$cats[]     = array(
+				'name' => $name,
+				'url'  => TBTST_Settings::cat_icon( $name ),
+			);
+		}
+		$levels = array();
+		foreach ( TBTST_Format::LEVELS as $l ) {
+			$levels[ $l ] = TBTST_Settings::level_icon( $l );
+		}
 		return array(
+			'cat_icons'   => $cats,
+			'level_icons' => $levels,
 			'lesson_cats' => $s['lesson_cats'],
 			'never_cats'  => $s['never_cats'],
 			'extra_cats'  => implode( "\n", $s['extra_cats'] ),

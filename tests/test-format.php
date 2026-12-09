@@ -111,6 +111,21 @@ same( TBTST_Format::match_category( null, $names ), '', 'match_category: NULL' )
 same( TBTST_Format::category_in( 'Business English,  Handouts', array( 'Handouts', 'Articles' ) ), true, 'category_in: any part' );
 same( TBTST_Format::category_in( 'Business English', array( 'Handouts' ) ), false, 'category_in: none' );
 
+/* ---------- initials() ---------- */
+
+same( TBTST_Format::initials( 'Matching Game' ), 'MG', 'initials: Matching Game' );
+same( TBTST_Format::initials( 'Business English' ), 'BE', 'initials: Business English' );
+same( TBTST_Format::initials( 'Test' ), 'TE', 'initials: one word' );
+same( TBTST_Format::initials( 'How to say it 1' ), 'HT', 'initials: first two words' );
+same( TBTST_Format::initials( '  english   grammar ' ), 'EG', 'initials: spaces, lower case' );
+same( TBTST_Format::initials( 'Ćwiczenia ustne' ), 'ĆU', 'initials: Polish letters' );
+same( TBTST_Format::initials( '' ), '', 'initials: empty' );
+same( TBTST_Format::initials( 'Quote and question' ), 'QQ', 'initials: skips and' );
+same( TBTST_Format::initials( 'Travel and nature' ), 'TN', 'initials: Travel and nature' );
+same( TBTST_Format::initials( 'The arts' ), 'AR', 'initials: skips The' );
+same( TBTST_Format::initials( 'Tests & Quizzes' ), 'TQ', 'initials: skips &' );
+same( TBTST_Format::initials( 'The Of' ), 'TO', 'initials: only skipped words, kept' );
+
 /* ---------- valid_level() / lines() ---------- */
 
 same( TBTST_Format::valid_level( 'B1' ), 'B1', 'valid_level: B1' );

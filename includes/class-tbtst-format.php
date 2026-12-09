@@ -23,6 +23,9 @@ class TBTST_Format {
 		'Games'          => 'Language Games',
 	);
 
+	/** Words initials() skips (compared lower-case). */
+	const INITIALS_SKIP = array( 'and', '&', 'the', 'of' );
+
 	/** Query keys that identify a page, kept by normalise_url(). */
 	const KEEP_QUERY = array( 'p', 'page_id', 'deck', 'test', 'drill' );
 
@@ -271,6 +274,33 @@ class TBTST_Format {
 		$s = html_entity_decode( html_entity_decode( (string) $s, ENT_QUOTES | ENT_HTML5, 'UTF-8' ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		$s = str_replace( '&', ' and ', $s );
 		return self::fold( $s );
+	}
+
+	/**
+	 * The initials badge for a category with no icon. Words "and", "&",
+	 * "the" and "of" are skipped unless nothing else is left. Two or more
+	 * words: the first letter of each of the first two. One word: its first
+	 * two letters. Upper-case. table.js and admin.js carry a copy.
+	 *
+	 * @param mixed $name Category name.
+	 * @return string
+	 */
+	public static function initials( $name ) {
+		$s = trim( (string) preg_replace( '/[\s\x{00A0}]+/u', ' ', (string) $name ) );
+		if ( '' === $s ) {
+			return '';
+		}
+		$words = explode( ' ', $s );
+		$kept  = array_values( array_filter( $words, static function ( $w ) {
+			return ! in_array( mb_strtolower( $w, 'UTF-8' ), self::INITIALS_SKIP, true );
+		} ) );
+		if ( $kept ) {
+			$words = $kept;
+		}
+		$out = count( $words ) > 1
+			? mb_substr( $words[0], 0, 1, 'UTF-8' ) . mb_substr( $words[1], 0, 1, 'UTF-8' )
+			: mb_substr( $words[0], 0, 2, 'UTF-8' );
+		return mb_strtoupper( $out, 'UTF-8' );
 	}
 
 	/**

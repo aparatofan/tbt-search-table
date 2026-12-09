@@ -27,6 +27,24 @@
 		return s.replace( /[\s ]+/g, ' ' ).trim();
 	}
 
+	// Same as TBTST_Format::initials() and table.js.
+	var SKIP = [ 'and', '&', 'the', 'of' ];
+	function initials( name ) {
+		var s = String( name == null ? '' : name ).replace( /[\s\u00A0]+/g, ' ' ).trim();
+		if ( ! s ) {
+			return '';
+		}
+		var words = s.split( ' ' );
+		var kept = words.filter( function ( w ) {
+			return SKIP.indexOf( w.toLowerCase() ) < 0;
+		} );
+		if ( kept.length ) {
+			words = kept;
+		}
+		var out = words.length > 1 ? Array.from( words[ 0 ] )[ 0 ] + Array.from( words[ 1 ] )[ 0 ] : Array.from( words[ 0 ] ).slice( 0, 2 ).join( '' );
+		return out.toUpperCase();
+	}
+
 	// el( 'td', { className: 'x', 'data-k': 1 }, [ 'text', node ] )
 	function el( tag, attrs, kids ) {
 		var e = document.createElement( tag );
@@ -841,8 +859,103 @@
 			] ) ] )
 		] ) );
 		form.appendChild( table );
+		renderIcons( form, S );
 		var save = el( 'button', { type: 'submit', className: 'button button-primary' }, 'Save settings' );
 		form.appendChild( el( 'p', { className: 'submit' }, save ) );
+	}
+
+	/* ---------- Settings → Icons ---------- */
+
+	var mediaFrame = null;
+	var mediaTarget = null;
+
+	// The preview: the image, or the fallback text when it's empty or fails.
+	function setPreview( box, url, fallback ) {
+		clear( box );
+		box.classList.remove( 'is-fallback' );
+		if ( ! url ) {
+			box.classList.add( 'is-fallback' );
+			box.textContent = fallback;
+			return;
+		}
+		var img = document.createElement( 'img' );
+		img.alt = '';
+		img.width = box.classList.contains( 'tbtst-ip-lvl' ) ? 44 : 48;
+		img.height = img.width;
+		img.addEventListener( 'error', function () {
+			if ( img.parentNode === box ) {
+				clear( box );
+				box.classList.add( 'is-fallback' );
+				box.textContent = fallback;
+			}
+		} );
+		img.src = url;
+		box.appendChild( img );
+	}
+
+	function pickImage( input ) {
+		if ( ! window.wp || ! wp.media ) {
+			toast( 'The Media Library isn\u2019t available here. Paste the image URL instead.', true );
+			return;
+		}
+		mediaTarget = input;
+		if ( ! mediaFrame ) {
+			mediaFrame = wp.media( {
+				title: 'Choose an icon',
+				button: { text: 'Use this icon' },
+				library: { type: 'image' },
+				multiple: false
+			} );
+			mediaFrame.on( 'select', function () {
+				var a = mediaFrame.state().get( 'selection' ).first();
+				var url = a && a.get( 'url' );
+				if ( url && mediaTarget ) {
+					mediaTarget.value = url;
+					mediaTarget.dispatchEvent( new Event( 'input' ) );
+					mediaTarget.focus();
+				}
+			} );
+		}
+		mediaFrame.open();
+	}
+
+	function iconRow( label, kind, key, url, fallback ) {
+		var id = 'tbtst-i-' + kind + '-' + fold( key ).replace( /[^a-z0-9]+/g, '-' );
+		var box = el( 'span', { className: 'tbtst-ip' + ( kind === 'lvl' ? ' tbtst-ip-lvl' : '' ), 'aria-hidden': 'true' } );
+		var input = el( 'input', { type: 'url', id: id, className: 'regular-text code tbtst-icon-url', value: url || '', placeholder: 'https://…', 'data-kind': kind, 'data-key': key } );
+		var choose = el( 'button', { type: 'button', className: 'button' }, 'Choose…' );
+		var clr = el( 'button', { type: 'button', className: 'button-link tbtst-icon-clear' }, 'Clear' );
+		choose.setAttribute( 'aria-label', 'Choose an icon for ' + label );
+		clr.setAttribute( 'aria-label', 'Clear the icon for ' + label );
+		setPreview( box, input.value.trim(), fallback );
+		input.addEventListener( 'input', function () {
+			setPreview( box, input.value.trim(), fallback );
+		} );
+		choose.addEventListener( 'click', function () {
+			pickImage( input );
+		} );
+		clr.addEventListener( 'click', function () {
+			input.value = '';
+			input.dispatchEvent( new Event( 'input' ) );
+			input.focus();
+		} );
+		return el( 'tr', null, [
+			el( 'th', { scope: 'row' }, el( 'label', { htmlFor: id }, label ) ),
+			el( 'td', null, el( 'div', { className: 'tbtst-icon-row' }, [ box, input, choose, clr ] ) )
+		] );
+	}
+
+	function renderIcons( form, S ) {
+		form.appendChild( el( 'h2', { className: 'tbtst-h2 tbtst-icons-h' }, 'Icons' ) );
+		form.appendChild( el( 'p', { className: 'description' }, 'Shown in the VIP table instead of the category name and the level. Pick an image with Choose…, or paste its URL. A category with no icon, or whose image fails to load, shows its initials; a level shows its text badge.' ) );
+		form.appendChild( el( 'h3', { className: 'tbtst-h3' }, 'Category icons' ) );
+		form.appendChild( el( 'table', { className: 'form-table tbtst-icons', role: 'presentation' }, el( 'tbody', null, ( S.cat_icons || [] ).map( function ( c ) {
+			return iconRow( c.name, 'cat', c.name, c.url, initials( c.name ) );
+		} ) ) ) );
+		form.appendChild( el( 'h3', { className: 'tbtst-h3' }, 'Level icons' ) );
+		form.appendChild( el( 'table', { className: 'form-table tbtst-icons', role: 'presentation' }, el( 'tbody', null, D.levels.map( function ( l ) {
+			return iconRow( l, 'lvl', l, ( S.level_icons || {} )[ l ], l );
+		} ) ) ) );
 	}
 
 	$( '#tbtst-settings' ).addEventListener( 'submit', function ( e ) {
@@ -859,8 +972,13 @@
 			never_cats: checked( 'never_cats' ),
 			extra_cats: form.elements.extra_cats.value,
 			md_hosts: form.elements.md_hosts.value,
-			skip_cats: form.elements.skip_cats.value
+			skip_cats: form.elements.skip_cats.value,
+			cat_icons: {},
+			level_icons: {}
 		};
+		Array.prototype.forEach.call( form.querySelectorAll( '.tbtst-icon-url' ), function ( i ) {
+			body[ i.getAttribute( 'data-kind' ) === 'lvl' ? 'level_icons' : 'cat_icons' ][ i.getAttribute( 'data-key' ) ] = i.value.trim();
+		} );
 		btn.disabled = true;
 		api( 'POST', 'settings', body ).then( function ( p ) {
 			D.settings = p.settings;

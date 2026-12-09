@@ -55,15 +55,34 @@ class TBTST_Shortcode {
 		wp_enqueue_style( 'tbtst-table' );
 		wp_enqueue_script( 'tbtst-table' );
 
-		$rows = array();
+		$rows  = array();
+		$icons = array(
+			'c' => array(),
+			'l' => array(),
+		);
 		foreach ( TBTST_Rows::merged( false ) as $r ) {
 			$rows[] = array( $r['title'], $r['category'], array_values( $r['tags'] ), $r['level'], $r['url'], $r['is_tool'] );
+			$c      = (string) $r['category'];
+			if ( '' !== $c && ! isset( $icons['c'][ $c ] ) ) {
+				$icons['c'][ $c ] = TBTST_Settings::cat_icon( $c );
+			}
 		}
+		$icons['c'] = array_filter( $icons['c'], 'strlen' );
+		foreach ( TBTST_Format::LEVELS as $l ) {
+			$u = TBTST_Settings::level_icon( $l );
+			if ( '' !== $u ) {
+				$icons['l'][ $l ] = $u;
+			}
+		}
+		// Empty maps go out as {} rather than [].
+		$icons = array_map( static function ( $m ) {
+			return $m ? $m : new stdClass();
+		}, $icons );
 
 		$id = 'tbtst-' . ( ++self::$n );
 		ob_start();
 		?>
-		<div class="tbtst" id="<?php echo esc_attr( $id ); ?>" data-per="<?php echo esc_attr( (string) $per ); ?>" data-rows="<?php echo esc_attr( self::json( $rows ) ); ?>">
+		<div class="tbtst" id="<?php echo esc_attr( $id ); ?>" data-per="<?php echo esc_attr( (string) $per ); ?>" data-rows="<?php echo esc_attr( self::json( $rows ) ); ?>" data-icons="<?php echo esc_attr( self::json( $icons ) ); ?>">
 			<div class="tbtst-filters">
 				<div class="tbtst-field">
 					<label for="<?php echo esc_attr( $id ); ?>-title">Title</label>
@@ -107,7 +126,7 @@ class TBTST_Shortcode {
 				<thead>
 					<tr>
 						<th data-k="title" aria-sort="ascending" class="tbtst-th-title"><button type="button">Title <span class="tbtst-arr" aria-hidden="true">↑</span></button></th>
-						<th data-k="cat" aria-sort="none"><button type="button">Category <span class="tbtst-arr" aria-hidden="true">↕</span></button></th>
+						<th data-k="cat" aria-sort="none" class="tbtst-th-cat"><button type="button">Category <span class="tbtst-arr" aria-hidden="true">↕</span></button></th>
 						<th class="tbtst-plain">Tags</th>
 						<th data-k="level" aria-sort="none" class="tbtst-th-level"><button type="button">Level <span class="tbtst-arr" aria-hidden="true">↕</span></button></th>
 						<th class="tbtst-plain tbtst-th-link">Link</th>

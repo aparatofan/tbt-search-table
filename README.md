@@ -14,6 +14,10 @@ Most rows fill in by themselves from what is already on the site. Mariusz can ed
 
 The visible rows are embedded in the page's own HTML, so whatever protects the VIP page protects the rows. There is no public REST route that lists them.
 
+## The table
+
+Category and Level show icons (set in **Settings → Icons**), with the name on hover. Tags stay on one line that scrolls sideways with ◀ / ▶ buttons, so every row has the same height, and titles stop after two lines. **OPEN ▾** offers **Open link** and **Copy link**.
+
 ## Where the rows come from
 
 | Source | Rows | Category | Level | Link |
@@ -42,6 +46,7 @@ Under TBT Hub when Hub is active, otherwise a top-level **Search Table** menu. A
   - **Extra categories:** default *Language Games* and *Mind-maps*.
   - **Multidecker hosts**
   - **Never import table 185 categories:** default *Handouts*, *Handout*, *Video Library*, *Audio library* and *Articles*.
+  - **Icons.** One row per category (the same list and order as the dropdowns, new categories included) and one per level, A1–C2. Each has a preview, an image URL, **Choose…** (picks an image from the Media Library) and **Clear**. On the VIP page a category with no icon, or whose image doesn't load, shows its initials (*Matching Game* → MG; *and*, *&*, *the* and *of* are skipped), and a level shows its text badge. The defaults are the site's existing category and CEF icons; English grammar, Learn from TED, Business English, Matching Game and Test start with none.
 
   Until you save, the defaults are used. Saving clears the cache.
 

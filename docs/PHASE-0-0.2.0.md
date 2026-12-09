@@ -1,6 +1,6 @@
 # TBT Search Table 0.2.0: Phase 0 report
 
-Status: **done, waiting for Mariusz.** Nothing outside `docs/` has changed yet.
+Status: **done; answered by Mariusz on 9 Dec 2026, and 0.2.0 is built on it.**
 
 ## 1. Settings: where the two new keys have to go
 
@@ -55,8 +55,8 @@ Other things noticed:
 - `data-rows` is written only in `TBTST_Shortcode::render()` (`class-tbtst-shortcode.php:66`) and read only in `assets/js/table.js` (lines 45 and 324). Nothing else reads it.
 - `.tbtst-cat-tool` is used only by `table.js:158` and `table.css:214`, so it can be removed in 0.2.0, as Task 4 says.
 
-## Waiting for
+## Answers (9 Dec 2026)
 
-1. *How to say it 1 / 3*: the real category name, or keep the defaults as they are.
-2. The initials for names with *and* (*Quote and question*): QA as the spec says, or QQ.
-3. A go-ahead to build 0.2.0.
+1. *How to say it 1 / 3*: keep both defaults. Mariusz sets the right icon in Settings → Icons once the category is known. Icons stored for a name that isn't a category now are kept when Settings are saved, so these defaults survive.
+2. Initials skip *and*, *&*, *the* and *of* (any case) unless nothing is left: *Quote and question* → **QQ**, *Travel and nature* → **TN**, *The arts* → **AR**.
+3. HBR and Lucy are already ticked in Settings → Lesson categories on the live site. The defaults stay as they are.

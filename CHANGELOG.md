@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 — 9 Dec 2026
+
+Icons, one-line tags and an Open / Copy link menu in the VIP table (`docs/SPEC-0.2.0.md`, look: `docs/prototypes/search-table-0.2.0.html`). No schema change.
+
+- **Category icons.** The Category column shows the category's icon (48 px) with its name on hover. With no icon, or if the image fails to load, a round **initials** badge shows instead: *Matching Game* → MG, *Test* → TE. The words *and*, *&*, *the* and *of* are skipped, so *Quote and question* → QQ.
+- **Level icons.** The Level column shows the level's icon (44 px), with "CEF B2" on hover. With no icon, or a broken one, it shows the old text badge.
+- **Tags on one line.** Tags scroll sideways. A ▶ button appears when there are more, and ◀ once scrolled; each click moves 70% of the width. Clicking a tag still filters.
+- **Same-height rows.** Every row is 84 px. Titles stop after two lines with "…", and the full title shows on hover. The table uses fixed column widths, so long tags never widen it.
+- **OPEN ▾ menu.** Open link (same tab on this site, a new tab elsewhere, as before) and Copy link, with a "Link copied" toast. It closes on an outside click, `Esc` and page scroll; ↑ / ↓ move between the items.
+- **Settings → Icons.** One row per category (in dropdown order) and per level, with a preview, a URL field, **Choose…** (Media Library) and **Clear**. Stored in `tbtst_settings` as `cat_icons` and `level_icons`. Saving other settings keeps the icons. Icons for names that aren't a category yet (*How to say it 1 / 3*) are kept too.
+
 ## 0.1.1 — 25 Nov 2026
 
 Fix: table 185 links to lessons whose address changed (`docs/SPEC-0.1.1.md`).

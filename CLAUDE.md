@@ -2,7 +2,7 @@
 
 The VIP page's advanced search table (`[tbt_search_table]`), replacing wpDataTables table 185. Automatic rows from lessons and four tools, plus overrides, hidden rows and manual rows, plus a one-off import from table 185.
 
-**Current release: 0.1.1 → `docs/SPEC-0.1.1.md`** (a fix on top of `docs/SPEC-0.1.0.md`, which describes the whole plugin; history in `CHANGELOG.md`). The approved look is `docs/prototypes/search-table.html` (the prototype wins on looks, the spec on behaviour). Phase 0 findings: `docs/PHASE-0.md`.
+**Current release: 0.2.0 → `docs/SPEC-0.2.0.md`** (category and level icons, one-line tags, the Open / Copy link menu; on top of `docs/SPEC-0.1.1.md` and `docs/SPEC-0.1.0.md`, which describes the whole plugin; history in `CHANGELOG.md`). The approved look is `docs/prototypes/search-table-0.2.0.html` for the table (its round circles are stand-ins for the real icons) and `docs/prototypes/search-table.html` for the rest (the prototype wins on looks, the spec on behaviour). Phase 0 findings: `docs/PHASE-0.md`, `docs/PHASE-0-0.2.0.md`.
 
 ## Basics
 
@@ -40,13 +40,18 @@ One row per manual row, and one per automatic row that has an override or is hid
 - `import_ref` is table 185's `wdt_ID`, and `import_batch` is `gmdate('YmdHis')` of the import run. Undo deletes a batch's rows where `updated_at = created_at`.
 - Row keys: `manual:{id}` or `{source}:{source_id}`. In REST paths the colon becomes a slash: `/rows/swipe/5`.
 
+## Settings: option `tbtst_settings`
+
+Keys: `lesson_cats`, `never_cats`, `extra_cats`, `md_hosts`, `skip_cats`, and since 0.2.0 `cat_icons` (`TBTST_Format::cat_key( name )` → URL) and `level_icons` (`A1`…`C2` → URL). `TBTST_Settings::save()` rebuilds the option from scratch, so every key must be written there (the icons from the request, or the current values when it sends none). Icons for names that aren't a category now are kept on save. Until a key is first saved, `get()` returns its default (`DEFAULT_CAT_ICONS` + Drill's `TBTD_URL` icon, `DEFAULT_LEVEL_ICONS`). The front gets them in the shortcode's `data-icons` attribute.
+
 Schema version: `TBTST_DB_VERSION`. `maybe_upgrade()` runs on `plugins_loaded`, because FTP deploys never fire activation.
 
 ## Rules to keep
 
 - Titles are decoded before caching; the front and admin insert every value as text (`textContent`), never as HTML.
 - Embedded JSON goes through `TBTST_Shortcode::json()` (hex-escaped), so `esc_attr` can't alter it.
-- `fold()` exists in PHP (`TBTST_Format`) and JS (`table.js`, `admin.js`). Keep them in step.
+- `fold()` exists in PHP (`TBTST_Format`) and JS (`table.js`, `admin.js`). Keep them in step. The same goes for `initials()`.
+- Icon URLs reach the page only through `img.src`, never through HTML strings. The Open menu and toast are appended to `<body>` (classes `tbtst-menu`, `tbtst-toast`), so their CSS can't rely on `.tbtst`.
 - Table 185 links to this site are matched to posts by `TBTST_Import::resolve_post()` (old slugs included), never by an HTTP request.
 - Refreshing deletes orphaned overrides only for sources that were read and returned rows, so a deactivated plugin never wipes edits.
 

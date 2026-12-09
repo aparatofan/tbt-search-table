@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search Table 0.2.0 prototype</title>
+<meta name="claude:search" content="A prototype of a lesson search table for an English-learning site. Visitors filter lessons by title, category, tags and level. Categories and levels show as round icons, tags sit in one scrollable line with an arrow, and each Open button offers Open link or Copy link in a small menu.">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Slab:wght@400;500&family=Roboto+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the live TBT VIP page, unchanged except the four asked changes.
+   IDEA: a tidy catalogue where every row is the same height.
+   PICTURE: the table itself.
+   COLOUR and TYPE: TBT tokens (blue #0856C9), Roboto / Roboto Slab / Roboto Mono.
+   LAYOUT: filters, toolbar, table, pager; desktop and tablet. */
+:root{color-scheme:light;--blue:#0856C9;--blue-d:#063F94;--surface:#fff;--input:#F0F5FE;--sel:#EDF4FF;--border:#D8E3F0;--ink:#1F2937;--muted:#667085;--ring:0 0 0 3px rgba(8,86,201,.18);--ui:"Roboto",sans-serif;--slab:"Roboto Slab",Georgia,serif;--mono:"Roboto Mono",monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 var(--ui);overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:28px max(3vw,16px) 60px}
+button{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.note{background:#FFF8E6;border:1px solid #F4D58A;border-radius:12px;padding:10px 14px;font-size:14px;color:#6B4E00;margin-bottom:22px}
+h1{font:700 48px/1.05 var(--mono);color:var(--blue);letter-spacing:.04em;margin:0 0 10px}
+.sub{font:400 22px/1.3 var(--slab);color:var(--blue);margin:0 0 26px}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;border:1px solid var(--border);border-radius:16px;padding:20px;box-shadow:0 6px 20px rgba(24,56,96,.07)}
+.filters label{display:block;margin:0 0 8px;font:700 13px/1 var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.inp{width:100%;height:44px;border:1px solid transparent;border-radius:12px;background:var(--input);color:var(--ink);font:400 16px var(--ui);padding:0 14px}
+.inp:focus{outline:none;background:#fff;border-color:var(--blue);box-shadow:var(--ring)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap;margin:24px 0 12px;color:var(--muted);font-size:15px}
+.bar .inp{width:auto}
+.bar .q{flex:0 1 340px}
+</style>
+<div class="note">Prototype. The round icons are stand-ins drawn here, because this preview can't load pictures from thebluetree.pl. The plugin will show your real icons. Sample rows.</div>
+<h1>ADVANCED SEARCH</h1>
+<p class="sub">You can filter lessons by titles, categories, tags, or levels.</p>
+<div class="filters">
+  <div><label for="fT">Title</label><input id="fT" class="inp" placeholder="Any title" autocomplete="off"></div>
+  <div><label for="fC">Category</label><select id="fC" class="inp"><option value="">All categories</option></select></div>
+  <div><label for="fG">Tags</label><input id="fG" class="inp" placeholder="e.g. sleep" autocomplete="off"></div>
+  <div><label for="fL">Level</label><select id="fL" class="inp"><option value="">All levels</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option></select></div>
+</div>
+<div class="bar">
+  <span>Show <select id="per" class="inp"><option>5</option><option selected>10</option><option>25</option></select> entries</span>
+  <input id="fQ" class="inp q" type="search" placeholder="Search everything" aria-label="Search everything">
+</div>
+
+<style>
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{text-align:left;padding:12px 14px;border-bottom:2px solid var(--blue);font:700 13px/1.2 var(--ui);letter-spacing:.05em;text-transform:uppercase;color:var(--blue)}
+th.c-t{width:32%}th.c-c{width:110px;text-align:center}th.c-l{width:90px;text-align:center}th.c-o{width:120px}
+td{height:84px;padding:0 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:nth-child(even) td{background:#F8FAFD}
+.t{font:500 17px/1.4 var(--slab);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ico{display:grid;place-items:center;margin:0 auto;width:48px;height:48px;border-radius:50%;color:#fff;font:700 13px/1 var(--ui);box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.cat-txt{display:block;text-align:center;color:var(--muted);font:italic 15px/1.3 var(--slab)}
+.cef{display:grid;place-items:center;margin:0 auto;width:44px;height:44px;border-radius:50%;background:#fff;border:3px solid;font:700 14px/1 var(--mono)}
+/* tags: one line, scrolls sideways */
+.tg{position:relative;display:flex;align-items:center}
+.tg-s{display:flex;gap:6px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;flex:1}
+.tg-s::-webkit-scrollbar{display:none}
+.tg.more-r .tg-s{mask-image:linear-gradient(90deg,#000 calc(100% - 46px),transparent)}
+.tg.more-l .tg-s{mask-image:linear-gradient(90deg,transparent,#000 46px)}
+.tg.more-l.more-r .tg-s{mask-image:linear-gradient(90deg,transparent,#000 46px,#000 calc(100% - 46px),transparent)}
+.tag{flex:none;border:0;border-radius:999px;background:var(--sel);color:var(--blue-d);font:400 14px/1.6 var(--ui);padding:2px 10px;cursor:pointer;white-space:nowrap}
+.tag:hover{background:#dbe8fd}
+.arr{position:absolute;top:50%;translate:0 -50%;width:30px;height:30px;border-radius:50%;border:1px solid var(--border);background:#fff;color:var(--blue);display:none;place-items:center;cursor:pointer;box-shadow:0 2px 6px rgba(24,56,96,.12)}
+.arr:hover{background:var(--sel)}
+.arr.r{right:0}.arr.l{left:0}
+.tg.more-r .arr.r,.tg.more-l .arr.l{display:grid}
+button:focus-visible,.tag:focus-visible{outline:none;box-shadow:var(--ring)}
+</style>
+<table>
+  <thead><tr><th class="c-t">Title ↑</th><th class="c-c">Category</th><th>Tags</th><th class="c-l">Level</th><th class="c-o">Link</th></tr></thead>
+  <tbody id="tb"></tbody>
+</table>
+
+<style>
+.pager{display:flex;justify-content:space-between;align-items:center;margin-top:18px;color:var(--muted);font-size:15px}
+.open{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 16px;border:0;border-radius:999px;background:var(--blue);color:#fff;font:600 12px/1 var(--ui);letter-spacing:.08em;cursor:pointer}
+.open:hover,.open[aria-expanded=true]{background:var(--blue-d)}
+.menu{position:fixed;z-index:10;min-width:190px;background:#fff;border-radius:10px;box-shadow:0 10px 28px rgba(16,24,40,.18),0 0 0 1px rgba(16,24,40,.06);padding:6px}
+.menu a,.menu button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:6px;background:none;color:var(--ink);font:400 15px var(--ui);text-decoration:none;cursor:pointer;text-align:left}
+.menu a:hover,.menu button:hover,.menu :focus-visible{background:var(--sel);outline:none;box-shadow:none}
+.menu svg{flex:none;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:28px;translate:-50% 0;background:#1F2937;color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+<div class="pager"><span id="rng"></span><span>‹ 1 2 3 … ›</span></div>
+<div class="menu" id="menu" role="menu" hidden>
+  <a id="mOpen" role="menuitem" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>Open link</a>
+  <button id="mCopy" role="menuitem" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Copy link</button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>
+{
+const CAT={"Culture":["#E46A2E","Cu"],"Learn more words":["#7A2E4D","LW"],"Personal productivity":["#2E8B57","PP"],"Health and fitness":["#3BA55C","HF"],"What do you think":["#6B4FBB","?"],"HBR":["#B3261E","HBR"],"Talking Picture":["#0E7C86","TP"],"Science stuff":["#1F6FB2","Sc"],"Wise quotes":["#8A6D3B","WQ"]};
+const LV={A1:"#3BA55C",A2:"#2E8B57",B1:"#E0A100",B2:"#E46A2E",C1:"#B3261E",C2:"#7A2E4D"};
+const U="https://thebluetree.pl/";
+const rows=[
+["10 Happy Words Around the World","Culture","apprivoise article ataraxia CEF B2 culture fika happiness happy hygge ikigai lagom lykke reading sisu wabi sabi wuwei","B2"],
+["10 ways to talk about persuasion","Learn more words","Audio CEF B2 examples listening persuade persuasion Thesaurus vocabulary","B2"],
+["10 Weather Idioms","Learn more words","CEF B1 metaphors vocabulary weather idioms","B1"],
+["12 RULES FOR LIFE by Jordan Peterson","Personal productivity","CEF B2 Jordan Peterson personal development productivity game whiteboard animation","B2"],
+["How to Have a Good Conversation When You Disagree With Almost Everybody About Almost Everything","HBR","CEF C1 conversation disagreement listening","C1"],
+["A walk in the park","Talking Picture","CEF A2 describing pictures nature","A2"],
+["Why we sleep","Science stuff","CEF B1 sleep health brain memory dreams","B1"],
+["Phrasal verbs with GET","Swipe","phrasal verbs","B1"],
+["Is social media good for us?","What do you think","CEF B2 opinion social media debate technology","B2"],
+["Five-minute workouts","Health and fitness","CEF A2 exercise fitness","A2"]
+].map(r=>({t:r[0],c:r[1],g:split(r[2]),l:r[3],u:U}));
+function split(s){return s.match(/CEF [ABC][12]|Jordan Peterson|wabi sabi|personal development|productivity game|whiteboard animation|weather idioms|phrasal verbs|describing pictures|social media|\S+/g)}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const tb=document.getElementById('tb');
+const cats=[...new Set(rows.map(r=>r.c))].sort();
+document.getElementById('fC').innerHTML+=cats.map(c=>`<option>${esc(c)}</option>`).join('');
+function catCell(c){const k=CAT[c];return k?`<span class="ico" style="background:${k[0]}" title="${esc(c)}" role="img" aria-label="${esc(c)}">${esc(k[1])}</span>`:`<span class="cat-txt">${esc(c)}</span>`}
+function render(){
+ const f=id=>document.getElementById(id).value.toLowerCase().trim();
+ const t=f('fT'),c=document.getElementById('fC').value,g=f('fG'),l=f('fL'),q=f('fQ');
+ const list=rows.filter(r=>(!t||r.t.toLowerCase().includes(t))&&(!c||r.c===c)&&(!g||r.g.some(x=>x.toLowerCase().includes(g)))&&(!l||r.l.toLowerCase()===l)&&(!q||(r.t+' '+r.c+' '+r.g.join(' ')+' '+r.l).toLowerCase().includes(q)));
+ tb.innerHTML=list.map((r,i)=>`<tr><td><span class="t" title="${esc(r.t)}">${esc(r.t)}</span></td><td>${catCell(r.c)}</td>
+ <td><div class="tg"><button class="arr l" type="button" aria-label="Earlier tags"><svg width="10" height="12" viewBox="0 0 10 12"><path d="M8 1 2 6l6 5z" fill="currentColor"/></svg></button><div class="tg-s">${r.g.map(x=>`<button class="tag" type="button">${esc(x)}</button>`).join('')}</div><button class="arr r" type="button" aria-label="More tags"><svg width="10" height="12" viewBox="0 0 10 12"><path d="M2 1l6 5-6 5z" fill="currentColor"/></svg></button></div></td>
+ <td>${r.l?`<span class="cef" style="border-color:${LV[r.l]};color:${LV[r.l]}" title="CEF ${r.l}" role="img" aria-label="Level ${r.l}">${r.l}</span>`:''}</td>
+ <td><button class="open" type="button" aria-haspopup="menu" aria-expanded="false" data-i="${rows.indexOf(r)}">OPEN <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></td></tr>`).join('')||`<tr><td colspan="5" style="text-align:center;color:var(--muted)">No lessons or activities match. Try fewer filters.</td></tr>`;
+ document.getElementById('rng').textContent=`Showing 1 to ${list.length} of ${list.length} entries`;
+ tb.querySelectorAll('.tg').forEach(sync);
+}
+function sync(tg){const s=tg.querySelector('.tg-s');tg.classList.toggle('more-l',s.scrollLeft>2);tg.classList.toggle('more-r',s.scrollLeft+s.clientWidth<s.scrollWidth-2)}
+tb.addEventListener('scroll',e=>{if(e.target.classList?.contains('tg-s'))sync(e.target.parentNode)},true);
+new ResizeObserver(()=>tb.querySelectorAll('.tg').forEach(sync)).observe(tb);
+['fT','fG','fQ'].forEach(id=>document.getElementById(id).addEventListener('input',render));
+['fC','fL','per'].forEach(id=>document.getElementById(id).addEventListener('change',render));
+const menu=document.getElementById('menu'),mOpen=document.getElementById('mOpen'),toast=document.getElementById('toast');
+let cur=null,curBtn=null,tt;
+function closeMenu(){menu.hidden=true;if(curBtn)curBtn.setAttribute('aria-expanded','false');curBtn=null}
+function say(m){toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),1800)}
+tb.addEventListener('click',e=>{
+ const a=e.target.closest('.arr');
+ if(a){const s=a.parentNode.querySelector('.tg-s');s.scrollBy({left:(a.classList.contains('r')?1:-1)*s.clientWidth*.7});return}
+ const t=e.target.closest('.tag');
+ if(t){document.getElementById('fG').value=t.textContent;render();return}
+ const o=e.target.closest('.open');
+ if(o){if(curBtn===o){closeMenu();return}closeMenu();cur=rows[o.dataset.i];curBtn=o;o.setAttribute('aria-expanded','true');mOpen.href=cur.u;
+  const b=o.getBoundingClientRect();menu.hidden=false;const w=menu.offsetWidth;menu.style.left=Math.min(b.right-w,innerWidth-w-8)+'px';
+  const below=b.bottom+6+menu.offsetHeight<innerHeight;menu.style.top=(below?b.bottom+6:b.top-6-menu.offsetHeight)+'px';mOpen.focus()}
+});
+document.getElementById('mCopy').addEventListener('click',async()=>{const u=cur&&cur.u;closeMenu();try{await navigator.clipboard.writeText(u);say('Link copied')}catch(e){say('Couldn’t copy the link')}});
+mOpen.addEventListener('click',()=>setTimeout(closeMenu,0));
+document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!e.target.closest('.open'))closeMenu()});
+document.addEventListener('keydown',e=>{if(menu.hidden)return;if(e.key==='Escape'){const b=curBtn;closeMenu();b&&b.focus()}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const it=[mOpen,document.getElementById('mCopy')];it[(it.indexOf(document.activeElement)+1)%2].focus()}});
+addEventListener('scroll',e=>{if(e.target===document)closeMenu()},true);
+render();
+}
+</script>
+</body>
+</html>

@@ -128,7 +128,7 @@
 		// Category filter: only categories with a visible row, in two groups.
 		( function fillCats() {
 			if ( tests ) {
-				[ 'Grammar', 'Vocabulary' ].forEach( function ( name ) { f.cat.appendChild( el( 'option', null, name ) ); } );
+				[ 'Grammar', 'Vocabulary', 'Functions' ].forEach( function ( name ) { f.cat.appendChild( el( 'option', null, name ) ); } );
 				return;
 			}
 			var lessons = {}, acts = {};

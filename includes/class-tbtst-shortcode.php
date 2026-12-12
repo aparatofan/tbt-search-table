@@ -49,8 +49,10 @@ class TBTST_Shortcode {
 	 */
 	public static function render( $atts, $content = null, $tag = self::TAG ) {
 		$tests = self::TEST_TAG === $tag;
-		$atts = shortcode_atts( array( 'per' => '10' ), is_array( $atts ) ? $atts : array(), self::TAG );
-		$per  = in_array( (int) $atts['per'], array( 5, 10, 25, 50, 100 ), true ) ? (int) $atts['per'] : 10;
+		$default_per = $tests ? 3 : 10;
+		$per_options = $tests ? array( 3, 5, 10, 25, 50, 100 ) : array( 5, 10, 25, 50, 100 );
+		$atts = shortcode_atts( array( 'per' => (string) $default_per ), is_array( $atts ) ? $atts : array(), $tag );
+		$per  = in_array( (int) $atts['per'], $per_options, true ) ? (int) $atts['per'] : $default_per;
 
 		if ( ! wp_style_is( 'tbtst-table', 'registered' ) ) {
 			self::register_assets();
@@ -117,7 +119,7 @@ class TBTST_Shortcode {
 				<div class="tbtst-show">
 					<span>Show</span>
 					<select class="tbtst-sel" data-f="per" aria-label="Rows per page">
-						<?php foreach ( array( 5, 10, 25, 50, 100 ) as $n ) : ?>
+						<?php foreach ( $per_options as $n ) : ?>
 							<option<?php selected( $n, $per ); ?>><?php echo (int) $n; ?></option>
 						<?php endforeach; ?>
 					</select>

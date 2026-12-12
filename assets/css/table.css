@@ -157,6 +157,12 @@
 .tbtst .tbtst-tbl .tbtst-th-cat {
 	width: 110px;
 }
+.tbtst[data-mode="tests"] .tbtst-tbl .tbtst-th-cat {
+	width: 150px;
+}
+.tbtst[data-mode="tests"] .tbtst-area {
+	white-space: nowrap;
+}
 .tbtst .tbtst-tbl .tbtst-th-level {
 	width: 90px;
 }

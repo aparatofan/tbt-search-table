@@ -8,6 +8,7 @@ error_reporting( E_ALL );
 define( 'ABSPATH', __DIR__ . '/' );
 
 require __DIR__ . '/../includes/class-tbtst-format.php';
+require __DIR__ . '/../includes/class-tbtst-tests.php';
 
 $pass = 0;
 $fail = 0;
@@ -135,6 +136,13 @@ same( TBTST_Format::valid_level( 'NULL' ), '', 'valid_level: NULL' );
 same( TBTST_Format::valid_level( null ), '', 'valid_level: null' );
 same( TBTST_Format::valid_level( 'B2, B1' ), '', 'valid_level: two levels' );
 same( TBTST_Format::lines( "Language Games\r\n\n  Mind-maps \nlanguage games" ), array( 'Language Games', 'Mind-maps' ), 'lines: trimmed, empties and duplicates dropped' );
+
+same( TBTST_Tests::identity( '[tbt_test test="abc-123"]' ), 'tbt:abc-123', 'catalogue: Test Maker identity' );
+same( TBTST_Tests::identity( '[qsm quiz=232]' ), 'qsm:232', 'catalogue: QSM identity' );
+same( TBTST_Tests::identity( '[mlw_quizmaster quiz="232"]' ), 'qsm:232', 'catalogue: QSM alias' );
+same( TBTST_Tests::area( 'GRAMMAR' ), 'Grammar', 'catalogue: grammar' );
+same( TBTST_Tests::area( 'Vocabulary' ), 'Vocabulary', 'catalogue: vocabulary' );
+same( TBTST_Tests::area( 'Other' ), '', 'catalogue: invalid area' );
 
 echo "\n{$pass} passed, {$fail} failed\n";
 exit( $fail ? 1 : 0 );

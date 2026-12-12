@@ -141,6 +141,7 @@ same( TBTST_Tests::identity( '[tbt_test test="abc-123"]' ), 'tbt:abc-123', 'cata
 same( TBTST_Tests::identity( '[qsm quiz=232]' ), 'qsm:232', 'catalogue: QSM identity' );
 same( TBTST_Tests::identity( '[mlw_quizmaster quiz="232"]' ), 'qsm:232', 'catalogue: QSM alias' );
 same( TBTST_Tests::area( 'GRAMMAR' ), 'Grammar', 'catalogue: grammar' );
+same( TBTST_Tests::area( 'FUNCTIONS' ), 'Functions', 'catalogue: functions' );
 same( TBTST_Tests::area( 'Vocabulary' ), 'Vocabulary', 'catalogue: vocabulary' );
 same( TBTST_Tests::area( 'Other' ), '', 'catalogue: invalid area' );
 

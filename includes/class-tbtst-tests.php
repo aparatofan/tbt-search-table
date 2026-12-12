@@ -18,7 +18,7 @@ class TBTST_Tests {
 
 	public static function area( $value ) {
 		$key = TBTST_Format::fold( $value );
-		return in_array( $key, array( 'grammar', 'vocabulary' ), true ) ? ucfirst( $key ) : '';
+		return in_array( $key, array( 'grammar', 'vocabulary', 'functions' ), true ) ? ucfirst( $key ) : '';
 	}
 
 	/** Published catalogue posts are authoritative links (retain TBT Access). */

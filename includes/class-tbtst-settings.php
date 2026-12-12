@@ -45,7 +45,8 @@ class TBTST_Settings {
 		'Entertain Yourself'    => 'https://thebluetree.pl/wp-content/uploads/2020/03/icon_entertain_yourself_colour.png',
 		'Wise quotes'           => 'https://thebluetree.pl/wp-content/uploads/2020/03/icon_quotes_colour.png',
 		'Everyday English'      => 'https://thebluetree.pl/wp-content/uploads/2020/05/icon_everyday_english_colour.png',
-		'Tests and Quizzes'     => 'https://thebluetree.pl/wp-content/uploads/2020/05/icon_test_your_english_colour.png',
+		'Tests and Quizzes'     => 'https://thebluetree.pl/wp-content/uploads/2021/12/icon-tests-and-quizzes.png',
+		'Test'                  => 'https://thebluetree.pl/wp-content/uploads/2021/12/icon-tests-and-quizzes.png',
 		'Science stuff'         => 'https://thebluetree.pl/wp-content/uploads/2020/03/icon_science_colour.png',
 		'Personal productivity' => 'https://thebluetree.pl/wp-content/uploads/2020/03/icon_personal_productivity_colour.png',
 		'How to learn'          => 'https://thebluetree.pl/wp-content/uploads/2020/03/icon_learn_from_TED_colour.png',
@@ -96,7 +97,7 @@ class TBTST_Settings {
 			'extra_cats'  => isset( $stored['extra_cats'] ) ? array_values( (array) $stored['extra_cats'] ) : self::DEFAULT_EXTRAS,
 			'md_hosts'    => isset( $stored['md_hosts'] ) ? array_values( (array) $stored['md_hosts'] ) : self::DEFAULT_MD_HOSTS,
 			'skip_cats'   => isset( $stored['skip_cats'] ) ? array_values( (array) $stored['skip_cats'] ) : self::DEFAULT_SKIP,
-			'cat_icons'   => isset( $stored['cat_icons'] ) ? self::clean_cat_icons( $stored['cat_icons'] ) : self::default_cat_icons(),
+			'cat_icons'   => isset( $stored['cat_icons'] ) ? self::test_cat_icons( self::clean_cat_icons( $stored['cat_icons'] ) ) : self::default_cat_icons(),
 			'level_icons' => isset( $stored['level_icons'] ) ? self::clean_level_icons( $stored['level_icons'] ) : self::DEFAULT_LEVEL_ICONS,
 			'saved'       => $saved,
 		);
@@ -208,6 +209,20 @@ class TBTST_Settings {
 			$map['Drill'] = TBTD_URL . 'assets/img/drill-icon.svg';
 		}
 		return self::clean_cat_icons( $map );
+	}
+
+	/**
+	 * Supply the new test icon to existing installations as well as fresh ones.
+	 * Preserve custom URLs and all unrelated category settings.
+	 */
+	private static function test_cat_icons( array $icons ) {
+		foreach ( array( 'Tests and Quizzes', 'Test' ) as $name ) {
+			$key = TBTST_Format::cat_key( $name );
+			if ( empty( $icons[ $key ] ) || 'https://thebluetree.pl/wp-content/uploads/2020/05/icon_test_your_english_colour.png' === $icons[ $key ] ) {
+				$icons[ $key ] = self::DEFAULT_CAT_ICONS[ $name ];
+			}
+		}
+		return $icons;
 	}
 
 	/**

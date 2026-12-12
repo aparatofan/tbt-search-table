@@ -13,12 +13,14 @@ defined( 'ABSPATH' ) || exit;
 class TBTST_Shortcode {
 
 	const TAG = 'tbt_search_table';
+	const TEST_TAG = 'tbt_test_search_table';
 
 	/** @var int Instances on this page, for unique IDs. */
 	private static $n = 0;
 
 	public static function register() {
 		add_shortcode( self::TAG, array( __CLASS__, 'render' ) );
+		add_shortcode( self::TEST_TAG, array( __CLASS__, 'render' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ), 20 );
 	}
 
@@ -36,7 +38,7 @@ class TBTST_Shortcode {
 		wp_register_script( 'tbtst-table', TBTST_URL . 'assets/js/table.js', array(), self::ver( 'assets/js/table.js' ), true );
 
 		$post = get_post();
-		if ( is_singular() && $post && has_shortcode( (string) $post->post_content, self::TAG ) ) {
+		if ( is_singular() && $post && ( has_shortcode( (string) $post->post_content, self::TAG ) || has_shortcode( (string) $post->post_content, self::TEST_TAG ) ) ) {
 			wp_enqueue_style( 'tbtst-table' );
 		}
 	}
@@ -45,7 +47,8 @@ class TBTST_Shortcode {
 	 * @param array|string $atts Attributes.
 	 * @return string
 	 */
-	public static function render( $atts ) {
+	public static function render( $atts, $content = null, $tag = self::TAG ) {
+		$tests = self::TEST_TAG === $tag;
 		$atts = shortcode_atts( array( 'per' => '10' ), is_array( $atts ) ? $atts : array(), self::TAG );
 		$per  = in_array( (int) $atts['per'], array( 5, 10, 25, 50, 100 ), true ) ? (int) $atts['per'] : 10;
 
@@ -60,7 +63,10 @@ class TBTST_Shortcode {
 			'c' => array(),
 			'l' => array(),
 		);
-		foreach ( TBTST_Rows::merged( false ) as $r ) {
+		foreach ( $tests ? TBTST_Tests::rows() : TBTST_Rows::merged( false ) as $r ) {
+			if ( ! $tests && TBTST_Tests::is_test( $r ) ) {
+				continue;
+			}
 			$rows[] = array( $r['title'], $r['category'], array_values( $r['tags'] ), $r['level'], $r['url'], $r['is_tool'] );
 			$c      = (string) $r['category'];
 			if ( '' !== $c && ! isset( $icons['c'][ $c ] ) ) {
@@ -82,19 +88,19 @@ class TBTST_Shortcode {
 		$id = 'tbtst-' . ( ++self::$n );
 		ob_start();
 		?>
-		<div class="tbtst" id="<?php echo esc_attr( $id ); ?>" data-per="<?php echo esc_attr( (string) $per ); ?>" data-rows="<?php echo esc_attr( self::json( $rows ) ); ?>" data-icons="<?php echo esc_attr( self::json( $icons ) ); ?>">
+		<div class="tbtst" data-mode="<?php echo $tests ? 'tests' : 'lessons'; ?>" id="<?php echo esc_attr( $id ); ?>" data-per="<?php echo esc_attr( (string) $per ); ?>" data-rows="<?php echo esc_attr( self::json( $rows ) ); ?>" data-icons="<?php echo esc_attr( self::json( $icons ) ); ?>">
 			<div class="tbtst-filters">
 				<div class="tbtst-field">
 					<label for="<?php echo esc_attr( $id ); ?>-title">Title</label>
 					<input id="<?php echo esc_attr( $id ); ?>-title" class="tbtst-inp" type="text" placeholder="Any title" data-f="title" autocomplete="off">
 				</div>
 				<div class="tbtst-field">
-					<label for="<?php echo esc_attr( $id ); ?>-cat">Category</label>
-					<select id="<?php echo esc_attr( $id ); ?>-cat" class="tbtst-sel" data-f="cat"><option value="">All categories</option></select>
+					<label for="<?php echo esc_attr( $id ); ?>-cat"><?php echo $tests ? 'Area' : 'Category'; ?></label>
+					<select id="<?php echo esc_attr( $id ); ?>-cat" class="tbtst-sel" data-f="cat"><option value=""><?php echo $tests ? 'All areas' : 'All categories'; ?></option></select>
 				</div>
 				<div class="tbtst-field">
 					<label for="<?php echo esc_attr( $id ); ?>-tags">Tags</label>
-					<input id="<?php echo esc_attr( $id ); ?>-tags" class="tbtst-inp" type="text" placeholder="e.g. sleep" data-f="tags" autocomplete="off">
+					<input id="<?php echo esc_attr( $id ); ?>-tags" class="tbtst-inp" type="text" placeholder="<?php echo $tests ? 'e.g. articles' : 'e.g. sleep'; ?>" data-f="tags" autocomplete="off">
 				</div>
 				<div class="tbtst-field">
 					<label for="<?php echo esc_attr( $id ); ?>-lvl">Level</label>
@@ -126,7 +132,7 @@ class TBTST_Shortcode {
 				<thead>
 					<tr>
 						<th data-k="title" aria-sort="ascending" class="tbtst-th-title"><button type="button">Title <span class="tbtst-arr" aria-hidden="true">↑</span></button></th>
-						<th data-k="cat" aria-sort="none" class="tbtst-th-cat"><button type="button">Category <span class="tbtst-arr" aria-hidden="true">↕</span></button></th>
+						<th data-k="cat" aria-sort="none" class="tbtst-th-cat"><button type="button"><?php echo $tests ? 'Area' : 'Category'; ?> <span class="tbtst-arr" aria-hidden="true">↕</span></button></th>
 						<th class="tbtst-plain">Tags</th>
 						<th data-k="level" aria-sort="none" class="tbtst-th-level"><button type="button">Level <span class="tbtst-arr" aria-hidden="true">↕</span></button></th>
 						<th class="tbtst-plain tbtst-th-link">Link</th>

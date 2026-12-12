@@ -79,6 +79,7 @@
 	}
 
 	function init( root ) {
+		var tests = root.getAttribute( 'data-mode' ) === 'tests';
 		var raw;
 		try {
 			raw = JSON.parse( root.getAttribute( 'data-rows' ) || '[]' );
@@ -126,6 +127,10 @@
 
 		// Category filter: only categories with a visible row, in two groups.
 		( function fillCats() {
+			if ( tests ) {
+				[ 'Grammar', 'Vocabulary' ].forEach( function ( name ) { f.cat.appendChild( el( 'option', null, name ) ); } );
+				return;
+			}
 			var lessons = {}, acts = {};
 			rows.forEach( function ( r ) {
 				if ( r.cat ) {
@@ -196,7 +201,7 @@
 			tbody.textContent = '';
 			if ( ! slice.length ) {
 				var tr0 = el( 'tr', 'tbtst-empty' );
-				var c0 = el( 'td', null, 'No lessons or activities match. Try fewer filters.' );
+				var c0 = el( 'td', null, tests ? 'No tests match. Try fewer filters.' : 'No lessons or activities match. Try fewer filters.' );
 				c0.colSpan = 5;
 				tr0.appendChild( c0 );
 				tbody.appendChild( tr0 );
@@ -209,8 +214,11 @@
 				tt.title = r.title;
 				c1.appendChild( tt );
 				var c2 = td( 1, 'tbtst-c-cat' );
+				if ( tests && ! r.cat ) {
+					c2.appendChild( el( 'span', 'tbtst-area', '—' ) );
+				}
 				if ( r.cat ) {
-					c2.appendChild( catIcon( r.cat ) );
+					c2.appendChild( tests ? el( 'span', 'tbtst-area', r.cat ) : catIcon( r.cat ) );
 				}
 				var c3 = td( 2, 'tbtst-c-tags' );
 				if ( r.tags.length ) {
@@ -541,7 +549,7 @@
 		}
 
 		function renderActive() {
-			var act = [ [ 'title', 'Title' ], [ 'cat', 'Category' ], [ 'tags', 'Tags' ], [ 'level', 'Level' ], [ 'q', 'Search' ] ].filter( function ( a ) {
+			var act = [ [ 'title', 'Title' ], [ 'cat', tests ? 'Area' : 'Category' ], [ 'tags', 'Tags' ], [ 'level', 'Level' ], [ 'q', 'Search' ] ].filter( function ( a ) {
 				return f[ a[ 0 ] ].value.trim();
 			} );
 			active.textContent = '';
